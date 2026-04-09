@@ -6,6 +6,7 @@ pub mod epoch;
 pub mod concurrent;
 pub mod async_api;
 pub mod memtable;
+pub mod compaction;
 
 pub use core::SkipList;
 pub use config::{SkipListConfig, MemTableConfig};
