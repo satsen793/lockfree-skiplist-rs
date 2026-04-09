@@ -5,7 +5,9 @@ pub mod types;
 pub mod epoch;
 pub mod concurrent;
 pub mod async_api;
+pub mod memtable;
 
 pub use core::SkipList;
 pub use config::{SkipListConfig, MemTableConfig};
 pub use async_api::SkipListAsync;
+pub use memtable::MemTable;
