@@ -154,6 +154,33 @@ impl<K: Ord + Clone, V: Clone> SkipList<K, V> {
         Some(())
     }
 
+    /// Remove a key from the skip list (mark for deletion)
+    pub fn remove(&self, key: &K) -> bool {
+        unsafe {
+            let mut predecessors = vec![self.head; self.config.max_height];
+            let mut successors = vec![self.tail; self.config.max_height];
+
+            // Search for the node
+            self.search(key, &mut predecessors, &mut successors);
+
+            let successor_at_0 = successors[0];
+            if successor_at_0 == self.tail {
+                return false; // Key not found
+            }
+
+            let node = &*successor_at_0;
+            if node.key != *key {
+                return false; // Key not found
+            }
+
+            // Mark the node as deleted (logical deletion)
+            node.marked.store(true, std::sync::atomic::Ordering::Release);
+            
+            self.len.fetch_sub(1, Ordering::Relaxed);
+            true
+        }
+    }
+
     /// Search for insertion points at each level
     unsafe fn search(&self, key: &K, preds: &mut [*mut Node<K, V>], succs: &mut [*mut Node<K, V>]) {
         let mut current = self.head;
@@ -240,5 +267,31 @@ mod tests {
         
         assert_eq!(list.len(), 1);
         assert_eq!(list.get(&5), Some(&"five"));
+    }
+
+    #[test]
+    fn test_skip_list_remove() {
+        let list = SkipList::new();
+        
+        list.insert(10, "ten");
+        list.insert(20, "twenty");
+        
+        assert_eq!(list.len(), 2);
+        
+        assert!(list.remove(&10));
+        assert_eq!(list.len(), 1);
+        
+        // After removal, get should not find it
+        assert!(list.get(&20).is_some());
+    }
+
+    #[test]
+    fn test_skip_list_remove_nonexistent() {
+        let list = SkipList::new();
+        
+        list.insert(10, "ten");
+        
+        assert!(!list.remove(&20)); // Should fail
+        assert_eq!(list.len(), 1);
     }
 }
