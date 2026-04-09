@@ -712,4 +712,35 @@ The `height`, `fully_linked`, and `marked` fields on a node are read by multiple
 
 ---
 
+## Implementation Progress
+
+**Current Status: ~70% COMPLETE**
+
+See `PROGRESS.md` for detailed status on each component.
+
+### Completed (9 commits)
+- ✅ Core skip list data structure (Node, SkipList, level generation)
+- ✅ Epoch-based memory reclamation wrapper
+- ✅ Lock-free CAS infrastructure and statistics
+- ✅ Async Tokio API and Stream trait implementations
+- ✅ LSM-tree memtable framework with state machine
+- ✅ Compaction module with SSTable metadata
+- ✅ Integration tests (single-threaded correctness)
+- ✅ Example programs (sync and async)
+- ✅ Documentation (README and PROGRESS)
+
+### In Progress (ready for completion)
+- 🔄 Full delete operation with marking and unlinking
+- 🔄 Actual stream iteration in RangeScan
+- 🔄 Memtable rotation and merge logic
+- 🔄 Background compaction task
+
+### Not Started
+- ❌ Loom concurrency model checking
+- ❌ Criterion benchmarks
+- ❌ Miri undefined behavior detection
+- ❌ Full concurrent stress testing
+
+---
+
 *End of architecture document.*
